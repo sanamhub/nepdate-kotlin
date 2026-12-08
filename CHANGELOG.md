@@ -16,7 +16,7 @@ Versioning](https://semver.org/).
 
 ### Changed
 
-- The API is stable from 1.0 (hub ADR-0009). No code change in these artifacts; released with the family on the 1.0 line.
+- The API is stable from 1.0. No code change in these artifacts; released with the family on the 1.0 line.
 
 ## [0.2.0-rc.1] - 2026-11-03
 
@@ -27,22 +27,21 @@ changes" below.
 ### Added
 
 - `NepaliDate.yearLength()`, the length of the BS year, 364 to 367. It replaces `IsLeapYear()`,
-  which followed the Gregorian year of the date (PARITY D-12).
+  which followed the Gregorian year of the date.
 - `NepaliDate.fromYmd(Int)` and `NepaliDate.toYmd()`, the `YYYYMMDD` integer form that replaces the
-  C# `TypeConverter` (PARITY D-11). The integer is split before it is validated, so no value wraps.
+  C# `TypeConverter`. The integer is split before it is validated, so no value wraps.
 - Destructuring: `val (year, month, day) = date` through `component1`, `component2` and
   `component3`.
 - `NepaliDate.isToday(zone)`, `isYesterday(zone)` and `isTomorrow(zone)`, each also taking a
   `java.time.Clock`, and the three `NepaliDateRange.currentMonth`, `currentFiscalYear` and
   `currentCalendarYear` factories, likewise.
 - `NepaliDate.parseLenientOrNull(text)`, the non-throwing form of `parseLenient`.
-- `NepaliDate.minus(other): DateDiff`, so `later - earlier` keeps the sign of the C# operator
-  (PARITY D-07), and `NepaliDate.rangeTo`, so `start..end` is a `NepaliDateRange`.
+- `NepaliDate.minus(other): DateDiff`, so `later - earlier` keeps the sign of the C# operator,
+  and `NepaliDate.rangeTo`, so `start..end` is a `NepaliDateRange`.
 - The full range surface: `singleDay`, `fromDayCount`, `currentMonth`, `currentFiscalYear`,
   `currentCalendarYear`, `containsRange`, `overlaps`, `isAdjacentTo`, `intersect`, `union`,
   `minus`, `splitByMonth`, `splitByFiscalQuarter`, `datesWithInterval`, `workingDays`,
-  `weekendDays` and `toFormattedString`. Ranges reached through 2199-12-30 never throw (PARITY
-  D-16), and `datesWithInterval` accepts any positive interval up to `Int.MAX_VALUE`.
+  `weekendDays` and `toFormattedString`. Ranges reached through 2199-12-30 never throw, and `datesWithInterval` accepts any positive interval up to `Int.MAX_VALUE`.
 - `toNepaliDates(dates)` and the two `toEnglishDates` forms: ordered batch conversion both ways,
   one function each rather than the five C# entry points.
 - `io.github.sanamhub:nepdate-serialization`, an optional artifact with `NepaliDateSerializer` for
@@ -59,7 +58,7 @@ changes" below.
   a range is no longer equal to a plain `List` of the same days.
 - `Month.value` is declared on each constant instead of derived from the declaration order, so Java
   callers and stored values keep their meaning if the constants are reordered.
-- The tests read the hub's new golden vectors for the whole API: `day-diff`, `ymd-int`, `bulk`,
+- The tests read the hub's new recorded C# answers for the whole API: `day-diff`, `ymd-int`, `bulk`,
   `serialization`, `format-matrix`, `ranges`, `range-factories`, `range-splits`, `range-days`,
   `range-format` and `year-length`.
 

@@ -1,8 +1,8 @@
 # API reference
 
 The complete public surface of `nepdate`, `nepdate-patro` and `nepdate-serialization`. A pull
-request that changes it updates this file too. Behaviour is specified in `shared/spec/`,
-conventions in ADR-0003. Names follow `java.time.LocalDate` where a counterpart exists. Every type
+request that changes it updates this file too. Behaviour follows the hub's
+[specification](https://github.com/sanamhub/nepdate/tree/main/spec). Names follow `java.time.LocalDate` where a counterpart exists. Every type
 is immutable and thread-safe.
 
 The first column of each table is the C# member the port answers to. The second column is the
@@ -50,7 +50,7 @@ public class NepaliDate private constructor(/* serial: Int, ymd: Int */) : Compa
 | `int CompareTo(NepaliDate obj)` | `compareTo(other: NepaliDate): Int` | `NepaliDate.MIN < NepaliDate.MAX` |
 | `bool Equals(NepaliDate other)`, `override bool Equals(object obj)` | `equals(other: Any?): Boolean` | `NepaliDate.of(2081, 4, 15) == NepaliDate.ofGregorian(2024, 7, 30)` |
 | `override int GetHashCode()` | `hashCode(): Int` | `NepaliDate.of(2081, 4, 15).hashCode()` |
-| `bool IsLeapYear()` | `yearLength(): Int` (PARITY D-12) | `NepaliDate.of(2081, 1, 1).yearLength()` is `366` |
+| `bool IsLeapYear()` | `yearLength(): Int` | `NepaliDate.of(2081, 1, 1).yearLength()` is `366` |
 | `void Deconstruct(out int, out int, out int)` | `component1()`, `component2()`, `component3()` | `val (year, month, day) = NepaliDate.of(2081, 4, 15)` |
 | `static bool operator ==`, `!=`, `<`, `<=`, `>`, `>=` | the same six operators through `equals` and `compareTo` | `NepaliDate.of(2081, 1, 1) <= NepaliDate.of(2081, 4, 15)` |
 
@@ -66,10 +66,10 @@ NepaliDate.of(2081, 4, 15).toYmd()               // 20810415
 ```
 
 `IsLeapYear` is not ported. It followed the Gregorian year of the date and so changed in the middle
-of a BS year; `yearLength()` gives the length of the BS year instead, 364 to 367 (PARITY D-12).
+of a BS year; `yearLength()` gives the length of the BS year instead, 364 to 367.
 
-There is no `IsDefault`: a date can't be invalid, so a zero value has nothing to mean (PARITY
-D-01). `ofOrNull` is the Kotlin form of a factory that may fail.
+There is no `IsDefault`: a date can't be invalid, so a zero value has nothing to mean.
+`ofOrNull` is the Kotlin form of a factory that may fail.
 
 ## 2. Conversion and serialization
 
@@ -99,7 +99,7 @@ toEnglishDates(listOf("2081-04-15", "1901-01-01"))             // [2024-07-30, 1
 ```
 
 The canonical text form is `YYYY-MM-DD`, from `toIsoString()`. The object form, the Newtonsoft and
-XML adapters and the `TypeConverter` type are not ported (PARITY D-11). The `YYYYMMDD` integer is
+XML adapters and the `TypeConverter` type are not ported. The `YYYYMMDD` integer is
 part of the contract and does not wrap: `fromYmd` splits the integer into year, month and day
 before validating, so `Int.MAX_VALUE` is an out-of-range year rather than a truncated date.
 
@@ -134,10 +134,9 @@ a project that never serializes a date does not resolve `kotlinx-serialization`.
 `plusMonths` and `plusYears` take a whole number of months or years and an explicit overflow mode.
 `MonthOverflow.CLAMP` uses the last day of the target month (`2081-04-32` plus two months is
 `2081-06-30`); `MonthOverflow.SPILL` carries the extra days into the next month (`2081-07-02`).
-Fractional months and days are not ported (PARITY D-02 and D-03).
+Fractional months and days are not ported.
 
-The two day differences point in opposite directions and the names are not interchangeable
-(PARITY D-07):
+The two day differences point in opposite directions and the names are not interchangeable:
 
 - `daysUntil(other)` is `other - this`, positive when `other` is later. `until(other)` is the same
   distance in years, months and days.
@@ -183,7 +182,7 @@ separators `SLASH`, `BACKSLASH`, `DOT`, `UNDERSCORE`, `DASH` and `SPACE`, with t
 - A backslash escapes the next character, and a backslash at the very end writes a backslash.
 - Text inside single quotes is literal, and an unterminated quote runs to the end.
 
-`MMM` gives `Asa` for Ashad and `Aso` for Ashoj, where C# writes `Ash` for both (PARITY D-04).
+`MMM` gives `Asa` for Ashad and `Aso` for Ashoj, where C# writes `Ash` for both.
 
 ```kotlin
 val date = NepaliDate.of(2081, 4, 15)
@@ -203,7 +202,7 @@ Names and digits on their own, for a calendar grid or a label:
 | C# member | Kotlin | Example |
 |---|---|---|
 | `NepaliMonths` names | `Month.displayName(lang: Lang = ENGLISH)` | `Month.SHRAWAN.displayName()` is `Shrawan` |
-| the month abbreviation of PARITY D-04 | `Month.shortName(lang: Lang = ENGLISH)` | `Month.ASHAD.shortName()` is `Asa` |
+| the month abbreviation | `Month.shortName(lang: Lang = ENGLISH)` | `Month.ASHAD.shortName()` is `Asa` |
 | `DayOfWeek` names | `Weekday.displayName(lang: Lang = ENGLISH)` | `Weekday.TUESDAY.displayName()` is `Tuesday` |
 | none (Kotlin extra) | `Weekday.shortName(lang: Lang = ENGLISH)` | `Weekday.TUESDAY.shortName()` is `Tue` |
 | the digits of `ToUnicodeString` | `nepaliDigits(n: Long, minWidth: Int = 0): String` | `nepaliDigits(2081)` is `२०८१` |
@@ -227,11 +226,11 @@ nepaliDigits(5, 2)                          // ०५
 Strict parsing takes exactly year, month and day in that order, in ASCII or Devanagari digits, with
 `-`, `/`, `.`, `_`, `\`, space, `|` or `।` between them. Leading, trailing and repeated separators
 are ignored; a fourth group, fewer than three groups or any other character fails. A group has at
-most four digits, so no input can overflow (PARITY D-05).
+most four digits, so no input can overflow.
 
 Lenient parsing tries the strict form first, then month names (`15 Shrawan 2080`, `Shrawan 15, 2080`,
 `१५ साउन २०८०`), the era markers `BS` and `वि.सं.`, and day-month-year order (`15/04/2080`). It
-rejects rather than guesses: a two-digit year is `AMBIGUOUS` (PARITY D-06). There is no
+rejects rather than guesses: a two-digit year is `AMBIGUOUS`. There is no
 `autoAdjust` overload.
 
 ```kotlin
@@ -287,11 +286,11 @@ public class NepaliDateRange internal constructor(/* first and last serial */) :
 | `Equals`, `GetHashCode`, `operator ==`, `operator !=` | `equals`, `hashCode`, `==`, `!=` over the two bounds | `first == second` |
 
 A range is inclusive at both ends and is never empty: `of` refuses a start after the end, so the C#
-empty range does not exist here and a disjoint `intersect` returns null (PARITY D-01).
+empty range does not exist here and a disjoint `intersect` returns null.
 `equals`, `hashCode` and `toString` describe the two bounds, so a range of years prints one line and
 hashes in constant time.
 
-Members that reach the data ends never throw (PARITY D-16). The splits return every piece with the
+Members that reach the data ends never throw. The splits return every piece with the
 last one ending at the range end, the enumerator and the three day helpers return every date up to
 and including 2199-12-30, and `isAdjacentTo` answers `false` when the other range would have to
 start after 2199-12-30 or end before 1901-01-01. `datesWithInterval` accepts any positive interval,
@@ -328,7 +327,7 @@ Q3 Magh to Chaitra and Q4 Baishakh to Ashad of the next year.
 | `static (NepaliDate, NepaliDate) GetFiscalYearStartAndEndDate(int fiscalYear)` | `FiscalYear(fiscalYear).range()` | `FiscalYear(2081).range()` |
 
 The C# `yearOffset` arguments and the three `GetFiscalYearQuarter*(fiscalYear, month)` helpers are
-not ported (PARITY D-08); the fiscal-year value and its quarter range cover them.
+not ported; the fiscal-year value and its quarter range cover them.
 
 ```kotlin
 val fy = NepaliDate.of(2081, 4, 15).fiscalYear      // FiscalYear(2081)
@@ -345,7 +344,7 @@ months in order.
 ## 8. Patro
 
 The patro (पात्रो) data is its own artifact, `nepdate-patro`, which depends on `nepdate`. The core
-contains none of it (PARITY D-13, hub ADR-0004). The data covers 2077-01-01 to 2084-08-20 BS.
+contains none of it. The data covers 2077-01-01 to 2084-08-20 BS.
 
 | C# member | Kotlin | Example |
 |---|---|---|
@@ -395,8 +394,7 @@ public class NepDateException internal constructor(
 - `of`, `ofGregorian`, `ofEpochDay`, `fromYmd`, `parse`, `parseLenient`, the arithmetic members and
   the range factories throw `NepDateException`. `ofOrNull`, `parseOrNull` and `parseLenientOrNull`
   answer null and build no exception.
-- A model with an invalid date does not exist, so nothing has to be checked for "no date" (PARITY
-  D-01).
+- A model with an invalid date does not exist, so nothing has to be checked for "no date".
 - `NepaliDate` is a plain class, not a `data class` (no `copy` or `componentN` for the whole value)
   and not a `value class` (Java calls it cleanly).
 - `Month.value` is the month number, declared on each constant rather than taken from the
@@ -408,6 +406,6 @@ public class NepDateException internal constructor(
   `NepaliDateJavaTime.currentMonth(NepaliDateRange.Companion, zone)`.
 - `nepdate` depends on `kotlin-stdlib` only. `nepdate-serialization` adds `kotlinx-serialization-core`
   and is optional. Nothing in the core refers to the patro or to serialization.
-- Allocation contract (ADR-0002 §7, tested): conversion, arithmetic and parsing allocate only the
+- Allocation contract (tested): conversion, arithmetic and parsing allocate only the
   returned `NepaliDate`; `Patro.info`, the `append*` functions and `formatTo` into a builder with
   enough capacity allocate nothing; the `String` formatters allocate the result.

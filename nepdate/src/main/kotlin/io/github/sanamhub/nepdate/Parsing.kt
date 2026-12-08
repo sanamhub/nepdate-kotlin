@@ -26,7 +26,7 @@ internal fun scanError(kind: NepDateException.Kind): Long = -(kind.ordinal + 1).
 
 internal fun scanErrorKind(value: Long): NepDateException.Kind = NepDateException.Kind.entries[(-value - 1).toInt()]
 
-/** 0..9 for an ASCII or Devanagari digit (PARITY D-05), else -1. */
+/** 0..9 for an ASCII or Devanagari digit, else -1. */
 internal fun digitValue(c: Char): Int =
     when (c) {
         in '0'..'9' -> c - '0'

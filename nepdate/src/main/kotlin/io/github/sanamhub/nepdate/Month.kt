@@ -57,7 +57,7 @@ public enum class Month(
         if (lang == Lang.NEPALI) MONTH_NAMES_NE[ordinal] else MONTH_NAMES_EN[ordinal]
 
     /**
-     * The three-letter English abbreviation, with `Asa` for Ashad and `Aso` for Ashoj (PARITY D-04).
+     * The three-letter English abbreviation, with `Asa` for Ashad and `Aso` for Ashoj.
      * Nepali has no customary abbreviation, so [Lang.NEPALI] gives the full name.
      *
      * @return `Shr`, or `साउन` for [Lang.NEPALI]
