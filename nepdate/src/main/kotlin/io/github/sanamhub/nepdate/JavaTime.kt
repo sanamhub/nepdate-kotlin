@@ -46,8 +46,7 @@ public fun NepaliDate.toLocalDate(): LocalDate = LocalDate.ofEpochDay(toEpochDay
 public fun LocalDate.toNepaliDate(): NepaliDate = NepaliDate.ofEpochDay(toEpochDay())
 
 /**
- * Today's date in [zone]. With no argument it uses Nepal time ([KATHMANDU]), never the device zone
- * (ADR-0003).
+ * Today's date in [zone]. With no argument it uses Nepal time ([KATHMANDU]), never the device zone.
  *
  * @return today's BS date in [zone].
  * @throws NepDateException with [NepDateException.Kind.OUT_OF_RANGE] when today's date is outside

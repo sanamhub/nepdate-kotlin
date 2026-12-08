@@ -12,7 +12,7 @@ public class NepDateException internal constructor(
     public val monthLength: Int,
     message: String,
 ) : IllegalArgumentException(message) {
-    /** The kinds of error, in the order of `shared/spec/ALGORITHM.md` section 3 and `PARSING.md`. */
+    /** The kinds of error. */
     public enum class Kind {
         /** The year, AD date or serial is outside the supported range. */
         OUT_OF_RANGE,

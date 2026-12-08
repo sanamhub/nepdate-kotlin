@@ -5,7 +5,7 @@ import io.github.sanamhub.nepdate.CalendarTables.MONTH_START
 /**
  * A date in the Bikram Sambat (BS) calendar, from 1901-01-01 to 2199-12-30 (AD 1844-04-11 to
  * 2143-04-15). Immutable and safe to share across threads. Create one with [of], [ofGregorian] or
- * [ofEpochDay]; an invalid date can't be constructed (PARITY D-01).
+ * [ofEpochDay]; an invalid date can't be constructed.
  */
 public class NepaliDate private constructor(
     // Days since BS 1901-01-01 (ALGORITHM section 4), and the BS date packed as
@@ -32,7 +32,7 @@ public class NepaliDate private constructor(
     public val dayOfYear: Int get() = serial - MONTH_START[(packedYear(ymd) - MIN_YEAR) * 12] + 1
 
     /**
-     * The length of this date's BS year, the sum of its twelve months (PARITY D-12).
+     * The length of this date's BS year, the sum of its twelve months.
      *
      * @return 364..367, for example 365 for 2081
      */
@@ -116,7 +116,7 @@ public class NepaliDate private constructor(
     public fun toEpochDay(): Long = (serial + EPOCH_UNIX_DAYS).toLong()
 
     /**
-     * This date packed as the `YYYYMMDD` integer of the C# `TypeConverter` (PARITY D-11), the
+     * This date packed as the `YYYYMMDD` integer of the C# `TypeConverter`, the
      * inverse of [NepaliDate.fromYmd]. For example 2081-04-15 is `20810415`.
      *
      * @return 19010101..21991230
@@ -154,7 +154,7 @@ public class NepaliDate private constructor(
     }
 
     /**
-     * Days from this date to [other]: positive when [other] is later (PARITY D-07).
+     * Days from this date to [other]: positive when [other] is later.
      *
      * The named form answers "how long until", the direction of ALGORITHM section 8a's
      * `days_between(this, other)`; [minus] answers "this minus other" and has the opposite sign.
@@ -164,7 +164,7 @@ public class NepaliDate private constructor(
     public fun daysUntil(other: NepaliDate): Long = (other.serial - serial).toLong()
 
     /**
-     * The distance from [other] to this date: positive when this date is later (PARITY D-07).
+     * The distance from [other] to this date: positive when this date is later.
      *
      * This keeps the direction of the C# `Subtract`/`operator -`, the opposite of [daysUntil]:
      * `later - earlier` is positive, and `later.daysUntil(earlier)` is negative.
@@ -285,7 +285,7 @@ public class NepaliDate private constructor(
     override fun toString(): String = shortString(this, DateOrder.YMD, Separator.SLASH, true, Lang.ENGLISH)
 
     /**
-     * The date as `YYYY-MM-DD` with ASCII digits (PARITY D-11), for example `2081-04-15`.
+     * The date as `YYYY-MM-DD` with ASCII digits, for example `2081-04-15`.
      *
      * @return the ISO-style string
      */
@@ -478,7 +478,7 @@ public class NepaliDate private constructor(
         }
 
         /**
-         * The date packed as the `YYYYMMDD` integer of the C# `TypeConverter` (PARITY D-11), the
+         * The date packed as the `YYYYMMDD` integer of the C# `TypeConverter`, the
          * inverse of [toYmd]. For example `20810415` is 2081-04-15.
          *
          * Every `Int` is accepted as input and none wraps: the value is split into year, month and

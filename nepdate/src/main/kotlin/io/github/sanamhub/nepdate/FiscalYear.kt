@@ -1,8 +1,8 @@
 package io.github.sanamhub.nepdate
 
 /**
- * A Nepali fiscal year, 1 Shrawan to the end of Ashad of the next BS year (ALGORITHM section 8b,
- * PARITY D-08). FY 2082/83 is `FiscalYear(2082)`. Any [startYear] is accepted; only a method whose
+ * A Nepali fiscal year, 1 Shrawan to the end of Ashad of the next BS year (ALGORITHM section 8b).
+ * FY 2082/83 is `FiscalYear(2082)`. Any [startYear] is accepted; only a method whose
  * result falls outside BS 1901..2199 throws.
  */
 public class FiscalYear(

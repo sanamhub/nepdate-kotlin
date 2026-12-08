@@ -10,12 +10,12 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 /**
- * The kotlinx.serialization hook for [NepaliDate] (PARITY D-11): a date is one JSON string in the
+ * The kotlinx.serialization hook for [NepaliDate]: a date is one JSON string in the
  * canonical `YYYY-MM-DD` form of [NepaliDate.toIsoString], and nothing else.
  *
  * This is the only serialization form. The C# object form (`{ "Year", "Month", "Day" }`), the
  * Newtonsoft and XML adapters and the `TypeConverter` are not ported, and a JSON `null` has no
- * representation because a date is never absent (PARITY D-01).
+ * representation because a date is never absent.
  *
  * Use it on one property, or register it once and let `NepaliDate` be a plain field type.
  *

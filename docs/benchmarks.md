@@ -1,7 +1,7 @@
 # Benchmarks
 
 Time and allocation of the Kotlin library on operations B1 to B8 of
-[`shared/spec/BENCHMARK.md`](../shared/spec/BENCHMARK.md), measured with JMH 1.37 through the
+the hub's [benchmark protocol](../shared/spec/BENCHMARK.md), measured with JMH 1.37 through the
 [`:benchmarks`](../benchmarks/) module. The only competitor is
 `io.github.shivathapaa:nepali-date-picker-core` 3.3.0, selected by
 [`docs/competitors.md`](competitors.md).

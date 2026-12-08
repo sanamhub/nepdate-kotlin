@@ -7,12 +7,12 @@ import io.github.sanamhub.nepdate.CalendarTables.MONTH_START
  * [contains], [indexOf] and [lastIndexOf] are O(1): the range holds only its first and last day.
  * Iterating yields every day in order.
  *
- * A range is never empty (PARITY D-01, where the C# `NepaliDateRange` struct can be): the factories
+ * A range is never empty (where the C# `NepaliDateRange` struct can be): the factories
  * refuse a start after the end, and [intersect] returns null instead of an empty range.
  *
  * [equals], [hashCode] and [toString] describe the two bounds rather than every day in the range,
- * so they stay cheap for a range of years. Ranges reached through the data end never throw
- * (PARITY D-16): [splitByMonth], [splitByFiscalQuarter], [datesWithInterval], [workingDays] and
+ * so they stay cheap for a range of years. Ranges reached through the data end never throw:
+ * [splitByMonth], [splitByFiscalQuarter], [datesWithInterval], [workingDays] and
  * [weekendDays] include 2199-12-30, and [isAdjacentTo] answers false rather than looking one day
  * past it.
  */
@@ -61,7 +61,7 @@ public class NepaliDateRange internal constructor(
      * Whether one range starts the day after the other ends, C# `IsAdjacentTo`.
      *
      * A range that ends at 2199-12-30 has no following day inside the supported range, so this
-     * answers false instead of failing (PARITY D-16), and likewise at 1901-01-01 in the other
+     * answers false instead of failing, and likewise at 1901-01-01 in the other
      * direction.
      *
      * @return true when [other] starts on this range's next day or ends the day before this one
@@ -71,7 +71,7 @@ public class NepaliDateRange internal constructor(
     /**
      * The days both ranges have, C# `Intersect`.
      *
-     * @return the overlapping range, or null when they do not overlap (PARITY D-01)
+     * @return the overlapping range, or null when they do not overlap
      */
     public fun intersect(other: NepaliDateRange): NepaliDateRange? {
         val low = if (first > other.first) first else other.first
@@ -106,8 +106,7 @@ public class NepaliDateRange internal constructor(
 
     /**
      * One range per BS month the range touches, C# `SplitByMonth`. The first and last piece are
-     * clipped to the range ends, and the last piece ends at [endInclusive] even at 2199-12-30
-     * (PARITY D-16).
+     * clipped to the range ends, and the last piece ends at [endInclusive] even at 2199-12-30.
      *
      * @return 1 to 24 ranges, in date order
      */
@@ -127,7 +126,7 @@ public class NepaliDateRange internal constructor(
     /**
      * One range per fiscal quarter the range touches, C# `SplitByFiscalQuarter`. The first and last
      * piece are clipped to the range ends, and the last piece ends at [endInclusive] even at
-     * 2199-12-30 (PARITY D-16).
+     * 2199-12-30.
      *
      * @return 1 to 8 ranges, in date order
      */
