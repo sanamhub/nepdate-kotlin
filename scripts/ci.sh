@@ -21,6 +21,7 @@ gates=(
   "animalsnifferMain"
   "check-docs"
   "release-check"
+  "consumer-check-test"
 )
 
 passed=0
@@ -43,6 +44,9 @@ for gate in "${gates[@]}"; do
   elif [ "$gate" = "check-docs" ]; then
     echo "ci: ./scripts/check-docs.sh"
     ./scripts/check-docs.sh
+  elif [ "$gate" = "consumer-check-test" ]; then
+    echo "ci: ./scripts/test-consumer-check.sh"
+    ./scripts/test-consumer-check.sh
   elif [ "$gate" = "release-check" ]; then
     # The release preflight's own cases, then the repository: the Gradle version has its dated
     # changelog section, so a version bump without one fails here, not after a tag.

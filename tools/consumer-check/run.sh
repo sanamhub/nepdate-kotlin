@@ -37,18 +37,27 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Central rate limits the addresses CI runners share. curl retries a 429 or a 5xx, waiting as long
+# as Retry-After says or doubling from one second, and still fails when the retries run out.
+RETRY=(--retry 7 --retry-max-time 300)
+
 fetch() {
-  curl -fsS --retry 3 -H "User-Agent: nepdate-verify-published" "$1"
+  curl -fsS "${RETRY[@]}" -H "User-Agent: nepdate-verify-published" "$1"
 }
 
 # The version a plain `implementation("io.github.sanamhub:nepdate:<version>")` picks from Central:
-# the newest release, which includes pre-releases while every release is one.
+# the newest release, which includes pre-releases while every release is one. Errexit does not reach
+# into a command substitution, so each failure returns by hand instead of printing an empty version.
 release_version() {
   local artifact="$1" xml version
-  xml="$(fetch "${CENTRAL}/${GROUP_PATH}/${artifact}/maven-metadata.xml")"
+  xml="$(fetch "${CENTRAL}/${GROUP_PATH}/${artifact}/maven-metadata.xml")" || return 1
   version="$(printf '%s' "$xml" | tr -d '\n' | sed -n 's:.*<release>\([^<]*\)</release>.*:\1:p')"
   if [ -z "$version" ]; then
     version="$(printf '%s' "$xml" | tr -d '\n' | sed -n 's:.*<latest>\([^<]*\)</latest>.*:\1:p')"
+  fi
+  if [ -z "$version" ]; then
+    echo "consumer-check: Maven Central lists no version of ${artifact}" >&2
+    return 1
   fi
   printf '%s' "$version"
 }
@@ -83,7 +92,7 @@ if [ "$mode" = metadata ]; then
     fi
     for extension in pom jar; do
       url="${CENTRAL}/${GROUP_PATH}/${artifact}/${VERSION}/${artifact}-${VERSION}.${extension}"
-      code="$(curl -sS -o /dev/null -w '%{http_code}' -I --retry 3 "$url")"
+      code="$(curl -sS -o /dev/null -w '%{http_code}' -I "${RETRY[@]}" "$url")"
       if [ "$code" != 200 ]; then
         echo "consumer-check: ${url} answered ${code}"
         exit 1
